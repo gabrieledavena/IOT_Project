@@ -70,7 +70,7 @@ ArduinoBridge/            Arduino sketch, SimulIDE circuit and the Python bridge
   TestHeltec/             Sketch: test of a Heltec WiFi LoRa 32 V3 board after soldering its pins
   MasterNode/             Sketch: master of a community (Heltec with display): Wi-Fi and installation from the phone,
                           MQTT for the LoRa nodes; ProtocolloLora.h is the LoRa protocol, copied in RoofNode/
-  RoofNode/               Sketch: node on a roof (Heltec without display), the sensor of one system, LoRa only
+  RoofNode/               Sketch: node on a roof (Heltec with sensors), the sensor of one system, LoRa only
   bridge.py               Bridge of one system: serial port (or simulated Arduino) <-> MQTT broker
   protocol.py             Serial protocol between Arduino and bridge
   serial_ports.py         Serial ports of Windows, macOS and Linux: finds the one where the Arduino answers
@@ -529,8 +529,9 @@ device takes its credentials, then *credenziali consegnate* until it connects to
 
 In a community only one device is connected to the internet: the **master** (`ArduinoBridge/MasterNode`, a Heltec
 board with display), installed on the community with its QR. Every other board is a **node on a roof**
-(`ArduinoBridge/RoofNode`, without display), the sensor of exactly one system: it talks only to the master, over
-LoRa, and the master publishes for it on the broker.
+(`ArduinoBridge/RoofNode`), the sensor of exactly one system: it talks only to the master, over LoRa, and the master
+publishes for it on the broker. Its display shows the name of the system, production, temperature and light, the
+status (or what it is waiting for) and the time; during a washing it shows an animation of the water.
 
 The nodes join the network of the master as Zigbee devices join the one of their hub:
 
@@ -570,10 +571,10 @@ board *Heltec WiFi LoRa 32(V3)*. Nothing is written in the sketches.
    network while keeping its own on, says on the page whether it works and only then saves it.
 2. **Master: installation.** The display shows the pairing QR: connect the phone to the same network as the PC,
    scan it, log in as a technician and choose the community. The page of the community shows the master *Collegato*.
-3. **Node.** Upload `RoofNode` to the second board (its display stays off): the LED flashes once per second. In the
-   page of the community press **Aggiungi nodi**: within 15 seconds the node appears under *Da assegnare*. Press
-   **Identifica** to see its LED blink, then assign it to a system: within a minute the page shows it *Sentito dal
-   master*, and the page of the system shows *Collegato*.
+3. **Node.** Upload `RoofNode` to the second board: its display says *Cerco un master...* and the LED flashes once
+   per second. In the page of the community press **Aggiungi nodi**: within 15 seconds the node appears under *Da
+   assegnare*. Press **Identifica** to see its LED blink, then assign it to a system: within a minute the page shows
+   it *Sentito dal master*, and the page of the system shows *Collegato*.
 4. **Starting again.** On the master hold PRG: from 3 seconds its display says what happens when it is released
    (after 3 seconds a new installation, after 10 seconds the Wi-Fi too; the server address is kept). On the node
    hold PRG for 10 seconds, or remove it from the site. RST only restarts a board, which keeps everything.
@@ -673,9 +674,10 @@ users of the community.
 The owner of a community can get an alert on Telegram when a system has a **fault**, that is when the washing
 did not help and the system still produces less than the nearby systems (`Guasto`, see
 [System monitoring](#system-monitoring)). The alert goes only to the owner, once, when the status becomes a fault:
-not at the following checks, and not for a probable fault, which the washing may solve in an hour. It has a link to
-the page of the system, where the owner can ask for an intervention. A fault set by hand sends the alert too: in the
-admin when the status changes to `Guasto`, and every time with **Imposta stato** of the page of the installation.
+not at the following checks, and not for a probable fault, which the washing may solve in an hour. It has no
+link: it invites the owner to open the page of the system on the site, where they can ask for an intervention. A fault
+set by hand sends the alert too: in the admin when the status changes to `Guasto`, and every time with **Imposta
+stato** of the page of the installation.
 
 The owner also gets a message when a technician **accepts a request of intervention** of the community (also
 one made on the site by another user): who took charge of it, the requested day, the kind of intervention and the
