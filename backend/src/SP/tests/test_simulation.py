@@ -330,6 +330,14 @@ class ServerAddressTests(SimulationTestCase):
             response = self.client.get(self.url, HTTP_HOST="localhost:8000")
         self.assertEqual(response.context["server_address"]["url"], "http://192.168.1.60:8000")
 
+    @override_settings(SERVER_LAN_HOST="10.210.102.249", SERVER_LAN_PORT=8000, ALLOWED_HOSTS=["*"])
+    def test_not_the_address_0_0_0_0(self):
+        # Aperta dal PC con 0.0.0.0, come lo mostra docker: vale l'indirizzo dato da start.sh
+        with mock.patch("SP.simulation._answers", return_value=True):
+            response = self.client.get(self.url, HTTP_HOST="0.0.0.0:8000")
+        self.assertEqual(response.context["server_address"]["url"], "http://10.210.102.249:8000")
+        self.assertNotContains(response, "0.0.0.0")
+
     def test_the_check_asks_the_site(self):
         from SP.simulation import _answers
         page = mock.MagicMock(status=200)

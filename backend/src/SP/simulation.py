@@ -129,12 +129,16 @@ def set_values(sensor, power, temperature, lightness):
 # --- Indirizzo del server nella rete locale ---
 
 def _lan_address(host):
-    """True se host è un indirizzo IP della rete locale (non localhost)."""
+    """True se host è un indirizzo IP della rete locale (non localhost, né 0.0.0.0).
+
+    0.0.0.0 vuol dire "tutte le interfacce" e Python lo conta tra i privati: aperta la pagina con quello (come lo
+    mostra docker), il master e il telefono non ci arrivano.
+    """
     try:
         address = ipaddress.ip_address(host)
     except ValueError:
         return False
-    return address.is_private and not address.is_loopback
+    return address.is_private and not (address.is_loopback or address.is_unspecified)
 
 
 def _answers(url):
