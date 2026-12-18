@@ -312,12 +312,16 @@ The master of a community has its topics under `solarfamily/gateways/<id of the 
 | `commands` | server → master | no | `{"command": "permit_join", "seconds": 180}`, `{"command": "identify", "node": "A3F2C1D0", "seconds": 10}`, `{"command": "remove", "node": "A3F2C1D0"}` |
 | `simulation` | server → master | yes | the systems to simulate: `{"community_id": 7, "systems": [{"system_id": 43, "system": "Magazzino", "max_power_kw": 10.0, "power": 5.0, "temperature": 24.0, "lightness": 50000.0}]}` (see [Simulated systems](#simulated-systems)) |
 
-All the messages use QoS 1: they are repeated until the broker confirms them, so a reading can arrive twice and
-the second one is discarded (a system has one reading per minute). Status and configuration are retained: the
-broker keeps the last ones and sends them to the bridge as soon as it subscribes, so the bridge knows the maximum
-power of its system and its current status even after a restart. The worker publishes them again for every
-installed system when it connects; `check_systems` publishes the status when it changes, the technicians' pages and the
-admin when a device is installed or a system is modified.
+The server and the bridge publish with QoS 1: a message is repeated until the broker confirms it, so a reading can
+arrive twice and the second one is discarded (a system has one reading per minute). The master receives with QoS 1
+but publishes with QoS 0, the only level its library (PubSubClient) can publish with: a message sent just as the
+connection drops can be lost, and the broker does not keep its readings for the worker while the worker is stopped.
+While the master is disconnected it keeps up to 120 averages of a minute and publishes them when it connects again.
+
+Status and configuration are retained: the broker keeps the last ones and sends them to the bridge as soon as it
+subscribes, so the bridge knows the maximum power of its system and its current status even after a restart. The
+worker publishes them again for every installed system when it connects; `check_systems` publishes the status when it
+changes, the technicians' pages and the admin when a device is installed or a system is modified.
 
 **Access.** Nobody can connect anonymously. The broker uses the plugin
 [mosquitto-go-auth](https://github.com/iegomez/mosquitto-go-auth) and asks Django (`/sp/mqtt/auth/...`) at every
